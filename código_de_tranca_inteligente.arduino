@@ -1,0 +1,251 @@
+//Código nativo
+
+#include <Servo.h>
+#include <Keypad.h>
+// --- Configuração do Servo ---
+Servo minhaTrava;
+int pinoServo = 9;
+int anguloFechado = 0;
+int anguloAberto = 180;
+bool estaAberta = false;
+// --- Configuração da Senha Física ---
+const char SENHA_FISICA[5] = "1234"; // Senha de 4 dígitos
+char senhaDigitada[5];
+int indiceSenha = 0;
+// --- Configuração do Teclado 4x4 ---
+const byte LINHAS = 4; // 4 linhas
+const byte COLUNAS = 4; // 4 colunas // <-- MUDANÇA (era 3)
+// Layout do teclado 4x4
+char layoutTeclas[LINHAS][COLUNAS] = {
+{'1','2','3','A'}, // <-- MUDANÇA (adicionado 'A')
+{'4','5','6','B'}, // <-- MUDANÇA (adicionado 'B')
+{'7','8','9','C'}, // <-- MUDANÇA (adicionado 'C')
+{'*','0','#','D'} // <-- MUDANÇA (adicionado 'D')
+};
+// Pinos de conexão
+byte pinosLinhas[LINHAS] = {8, 7, 6, 5};
+byte pinosColunas[COLUNAS] = {4, 3, 2, 1}; // <-- MUDANÇA (adicionado pino 1)
+// Inicializa o teclado
+Keypad meuTeclado = Keypad(makeKeymap(layoutTeclas), pinosLinhas, pinosColunas, LINHAS, COLUNAS);
+void setup() {
+Serial.begin(9600);
+minhaTrava.attach(pinoServo);
+minhaTrava.write(anguloFechado);
+ estaAberta = false;
+Serial.println("{\"status\":\"fechada\"}");
+}
+void loop() {
+checarTecladoFisico();
+checarComandosSerial();
+}
+// --- Lógica do Teclado ---
+void checarTecladoFisico() {
+char tecla = meuTeclado.getKey();
+if (tecla) {
+ // Ignora as teclas A, B, C, D (ou pode dar uma função a elas)
+if (tecla == 'A' || tecla == 'B' || tecla == 'C' || tecla == 'D') {
+return;
+}
+if (tecla == '*') { // '*' reseta a senha
+ indiceSenha = 0;
+Serial.println("{\"status\":\"digitando\"}");
+} else if (tecla == '#') { // '#' verifica a senha
+checarSenhaFisica();
+} else if (indiceSenha < 4) { // Adiciona o dígito numérico
+senhaDigitada[indiceSenha] = tecla;
+ indiceSenha++;
+}
+}
+}
+void checarSenhaFisica() {
+senhaDigitada[indiceSenha] = '\0';
+if (strcmp(senhaDigitada, SENHA_FISICA) == 0) {
+ // Senha CORRETA!
+if (estaAberta) {
+fecharTrava();
+} else {
+abrirTrava();
+}
+} else {
+ // Senha INCORRETA
+Serial.println("{\"status\":\"falha_teclado\"}");
+delay(500);
+enviarStatusAtual();
+}
+ indiceSenha = 0;
+}
+// --- Lógica da Web (Serial) ---
+void checarComandosSerial() {
+if (Serial.available() > 0) {
+char comando = Serial.read();
+if (comando == 'A') {
+abrirTrava();
+} else if (comando == 'F') {
+fecharTrava();
+}
+}
+}
+// --- Funções de Controle ---
+void abrirTrava() {
+minhaTrava.write(anguloAberto);
+ estaAberta = true;
+enviarStatusAtual();
+}
+void fecharTrava() {
+minhaTrava.write(anguloFechado);
+ estaAberta = false;
+enviarStatusAtual();
+}
+void enviarStatusAtual() {
+if (estaAberta) {
+Serial.println("{\"status\":\"aberta\"}");
+} else {
+Serial.println("{\"status\":\"fechada\"}");
+}
+}
+
+
+
+
+
+
+
+
+
+
+//Código formatado 
+
+#include <Servo.h>
+
+#include <Keypad.h>
+ // --- Configuração do Servo ---
+Servo minhaTrava;
+int pinoServo = 9;
+int anguloFechado = 0;
+int anguloAberto = 180;
+bool estaAberta = false;
+// --- Configuração da Senha Física ---
+const char SENHA_FISICA[5] = "1234"; // Senha de 4 dígitos
+char senhaDigitada[5];
+int indiceSenha = 0;
+// --- Configuração do Teclado 4x4 ---
+const byte LINHAS = 4; // 4 linhas
+const byte COLUNAS = 4; // 4 colunas // <-- MUDANÇA (era 3)
+// Layout do teclado 4x4
+char layoutTeclas[LINHAS][COLUNAS] = {
+  {
+    '1',
+    '2',
+    '3',
+    'A'
+  }, // <-- MUDANÇA (adicionado 'A')
+  {
+    '4',
+    '5',
+    '6',
+    'B'
+  }, // <-- MUDANÇA (adicionado 'B')
+  {
+    '7',
+    '8',
+    '9',
+    'C'
+  }, // <-- MUDANÇA (adicionado 'C')
+  {
+    '*',
+    '0',
+    '#',
+    'D'
+  } // <-- MUDANÇA (adicionado 'D')
+};
+// Pinos de conexão
+byte pinosLinhas[LINHAS] = {
+  8,
+  7,
+  6,
+  5
+};
+byte pinosColunas[COLUNAS] = {
+  4,
+  3,
+  2,
+  1
+}; // <-- MUDANÇA (adicionado pino 1)
+// Inicializa o teclado
+Keypad meuTeclado = Keypad(makeKeymap(layoutTeclas), pinosLinhas, pinosColunas, LINHAS, COLUNAS);
+void setup() {
+  Serial.begin(9600);
+  minhaTrava.attach(pinoServo);
+  minhaTrava.write(anguloFechado);
+  estaAberta = false;
+  Serial.println("{\"status\":\"fechada\"}");
+}
+void loop() {
+  checarTecladoFisico();
+  checarComandosSerial();
+}
+// --- Lógica do Teclado ---
+void checarTecladoFisico() {
+  char tecla = meuTeclado.getKey();
+  if (tecla) {
+    // Ignora as teclas A, B, C, D (ou pode dar uma função a elas)
+    if (tecla == 'A' || tecla == 'B' || tecla == 'C' || tecla == 'D') {
+      return;
+    }
+    if (tecla == '*') { // '*' reseta a senha
+      indiceSenha = 0;
+      Serial.println("{\"status\":\"digitando\"}");
+    } else if (tecla == '#') { // '#' verifica a senha
+      checarSenhaFisica();
+    } else if (indiceSenha < 4) { // Adiciona o dígito numérico
+      senhaDigitada[indiceSenha] = tecla;
+      indiceSenha++;
+    }
+  }
+}
+void checarSenhaFisica() {
+  senhaDigitada[indiceSenha] = '\0';
+  if (strcmp(senhaDigitada, SENHA_FISICA) == 0) {
+    // Senha CORRETA!
+    if (estaAberta) {
+      fecharTrava();
+    } else {
+      abrirTrava();
+    }
+  } else {
+    // Senha INCORRETA
+    Serial.println("{\"status\":\"falha_teclado\"}");
+    delay(500);
+    enviarStatusAtual();
+  }
+  indiceSenha = 0;
+}
+// --- Lógica da Web (Serial) ---
+void checarComandosSerial() {
+  if (Serial.available() > 0) {
+    char comando = Serial.read();
+    if (comando == 'A') {
+      abrirTrava();
+    } else if (comando == 'F') {
+      fecharTrava();
+    }
+  }
+}
+// --- Funções de Controle ---
+void abrirTrava() {
+  minhaTrava.write(anguloAberto);
+  estaAberta = true;
+  enviarStatusAtual();
+}
+void fecharTrava() {
+  minhaTrava.write(anguloFechado);
+  estaAberta = false;
+  enviarStatusAtual();
+}
+void enviarStatusAtual() {
+  if (estaAberta) {
+    Serial.println("{\"status\":\"aberta\"}");
+  } else {
+    Serial.println("{\"status\":\"fechada\"}");
+  }
+}
